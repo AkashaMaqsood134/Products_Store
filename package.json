@@ -1,0 +1,20 @@
+{
+  "name": "fa22-bcs-160_assignment3",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^2.2.1",
+    "ejs": "^3.1.10",
+    "express": "^4.22.1",
+    "express-fileupload": "^1.5.2",
+    "uuid": "^13.0.0"
+  }
+}

@@ -1,0 +1,39 @@
+<%- include('header') %>
+
+<div class="content-wrapper">
+    <div class="page-header">
+        <h2>Products List</h2>
+        <a href="/add" class="btn btn-add">+ Add New Product</a>
+    </div>
+    
+    <% if (typeof message !== 'undefined' && message) { %>
+        <div class="alert alert-<%= typeof type !== 'undefined' ? type : 'success' %>">
+            <%= message %>
+        </div>
+    <% } %>
+    
+    <% if (products.length > 0) { %>
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Image</th>
+                    <th>Product Title</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% products.forEach(product => { %>
+                    <%- include('product-item', { product: product }) %>
+                <% }); %>
+            </tbody>
+        </table>
+    <% } else { %>
+        <p class="no-products">No products available. <a href="/add">Add your first product</a></p>
+    <% } %>
+</div>
+
+<%- include('footer') %>

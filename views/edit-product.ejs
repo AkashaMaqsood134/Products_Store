@@ -1,0 +1,148 @@
+<%- include('header') %>
+
+<div class="content-wrapper">
+    <h2>Edit Product</h2>
+    
+    <form action="/update" method="POST" enctype="multipart/form-data" class="product-form">
+        <input type="hidden" name="id" value="<%= product.id %>">
+        
+        <div class="form-group">
+            <label for="title">Product Title: <span class="required">*</span></label>
+            <input type="text" id="title" name="title" value="<%= product.title %>" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Category: <span class="required">*</span></label>
+            <input type="text" id="category" name="category" value="<%= product.category %>" required>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="original_price">Original Price: <span class="required">*</span></label>
+                <input type="number" id="original_price" name="original_price" step="0.01" min="0" value="<%= product.original_price %>" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="discounted_price">Discounted Price: <span class="required">*</span></label>
+                <input type="number" id="discounted_price" name="discounted_price" step="0.01" min="0" value="<%= product.discounted_price %>" required>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="available">Availability: <span class="required">*</span></label>
+            <select id="available" name="available" required>
+                <option value="true" <%= product.available ? 'selected' : '' %>>Available</option>
+                <option value="false" <%= !product.available ? 'selected' : '' %>>Out of Stock</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Current Product Image:</label>
+            <div id="currentImageContainer">
+                <% if (product.image) { %>
+                    <div class="current-image">
+                        <img src="<%= product.image %>" alt="<%= product.title %>" id="productImage">
+                        <button type="button" class="btn btn-remove-img" data-product-id="<%= product.id %>" id="removeImageBtn">Remove Picture</button>
+                    </div>
+                <% } else { %>
+                    <p class="no-image-text">No image uploaded</p>
+                <% } %>
+            </div>
+            <div id="ajaxMessage" class="ajax-message"></div>
+        </div>
+        
+        <div class="form-group">
+            <label for="product_image">
+                <%= product.image ? 'Replace Product Image:' : 'Upload Product Image:' %>
+            </label>
+            <input type="file" id="product_image" name="product_image" accept="image/*" class="file-input">
+            <small class="form-hint">Supported formats: JPG, PNG, GIF (Max 5MB)</small>
+            <div id="imagePreview" class="image-preview"></div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-submit">Update Product</button>
+            <a href="/" class="btn btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Image preview functionality
+document.getElementById('product_image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            preview.innerHTML = `<img src="${event.target.result}" alt="Preview"><p class="preview-label">New image preview</p>`;
+        };
+        reader.readAsDataURL(file);
+    } else {
+        preview.innerHTML = '';
+    }
+});
+
+// Attached event listener to remove image button
+const removeBtn = document.getElementById('removeImageBtn');
+if (removeBtn) {
+    removeBtn.addEventListener('click', function() {
+        const productId = this.getAttribute('data-product-id');
+        removeImage(productId);
+    });
+}
+
+// AJAX function to remove image
+function removeImage(productId) {
+    if (!confirm('Are you sure you want to remove this image?')) {
+        return;
+    }
+    
+    const messageDiv = document.getElementById('ajaxMessage');
+    const currentImageContainer = document.getElementById('currentImageContainer');
+    
+    //loading message
+    messageDiv.className = 'ajax-message loading';
+    messageDiv.textContent = 'Removing image...';
+    
+    //AJAX request
+    fetch('/remove-image', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id: parseInt(productId) })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+        
+            messageDiv.className = 'ajax-message success';
+            messageDiv.textContent = data.message;
+            
+            // Remove image from DOM
+            currentImageContainer.innerHTML = '<p class="no-image-text">No image uploaded</p>';
+            
+            // Update form label
+            const label = document.querySelector('label[for="product_image"]');
+            label.textContent = 'Upload Product Image:';
+            setTimeout(() => {
+                messageDiv.className = 'ajax-message';
+                messageDiv.textContent = '';
+            }, 3000);
+        } else {
+            // Error
+            messageDiv.className = 'ajax-message error';
+            messageDiv.textContent = data.message;
+        }
+    })
+    .catch(error => {
+        messageDiv.className = 'ajax-message error';
+        messageDiv.textContent = 'Error removing image. Please try again.';
+        console.error('Error:', error);
+    });
+}
+</script>
+
+<%- include('footer') %>
